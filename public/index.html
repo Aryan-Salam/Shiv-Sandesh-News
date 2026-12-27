@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="mr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#d60000" />
+    <meta name="description" content="शिवसंदेश NEWS - खरी बातमी, खरा आवाज" />
+    <title>शिवसंदेश NEWS | खरी बातमी, खरा आवाज</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      (() => {
+        const originalFetch = window.fetch.bind(window);
+        const readXsrfCookie = () => {
+          const cookie = document.cookie.split("; ").find((item) => item.startsWith("XSRF-TOKEN="));
+          return cookie ? decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)) : null;
+        };
+
+        window.fetch = async (input, init = {}) => {
+          const method = (init.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+          const url = new URL(input instanceof Request ? input.url : String(input), window.location.href);
+          if (url.origin !== window.location.origin || ["GET", "HEAD", "OPTIONS"].includes(method)) {
+            return originalFetch(input, init);
+          }
+
+          let token = readXsrfCookie();
+          if (!token) {
+            const response = await originalFetch("/api/auth/me.php", {
+              credentials: "same-origin",
+              headers: { Accept: "application/json" }
+            });
+            if (!response.ok) throw new Error("Secure session could not be initialized.");
+            token = readXsrfCookie();
+          }
+          if (!token) throw new Error("CSRF token is unavailable.");
+
+          const headers = new Headers(input instanceof Request ? input.headers : undefined);
+          new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+          headers.set("X-XSRF-TOKEN", token);
+          return originalFetch(input, { ...init, headers });
+        };
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-db6RMzhV.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index--lBZW5IL.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
